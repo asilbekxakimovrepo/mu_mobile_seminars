@@ -1,0 +1,19 @@
+package uz.ttpu.movieshelf.domain.usecase
+
+import uz.ttpu.movieshelf.domain.model.Movie
+import uz.ttpu.movieshelf.domain.model.MoviesResult
+import uz.ttpu.movieshelf.domain.repository.MovieRepository
+
+/**
+ * Task 5/6 — business rule: best-rated first, ties broken alphabetically by title.
+ * Depends on the MovieRepository INTERFACE (Task 6), not the implementation.
+ */
+class GetMoviesUseCase(private val repository: MovieRepository) {
+    suspend operator fun invoke(): MoviesResult {
+        val result = repository.getMovies()
+        val sorted = result.movies.sortedWith(
+            compareByDescending<Movie> { it.rating }.thenBy { it.title }
+        )
+        return result.copy(movies = sorted)
+    }
+}
